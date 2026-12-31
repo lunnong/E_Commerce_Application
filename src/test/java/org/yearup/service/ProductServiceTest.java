@@ -11,6 +11,7 @@ import org.yearup.repository.ProductRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
@@ -75,6 +76,23 @@ class ProductServiceTest
         assertEquals(List.of(phone, headphones), actual);
     }
 
+    @Test
+    void update_savesNewStock()
+    {
+        // arrange
+        phone.setStock(50);
+        when(productRepository.findById(1)).thenReturn(Optional.of(phone));
+
+        Product changes = makeProduct("Phone", "500.00", "Black", false);
+        changes.setStock(75);
+
+        // act
+        productService.update(1, changes);
+
+        // assert
+        assertEquals(75, phone.getStock());
+    }
+
     private Product makeProduct(String name, String price, String subCategory, boolean featured)
     {
         Product product = new Product();
@@ -85,4 +103,6 @@ class ProductServiceTest
         product.setFeatured(featured);
         return product;
     }
+
+
 }
